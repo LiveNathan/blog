@@ -42,7 +42,7 @@ Flex's Excel export isn't a flat data table. It's a 75-page print layout flatten
 
 2. Are we oversold on anything in the next 90 days?
 
-You could try Main Menu > Inventory > Resolve Shortages, but it won't do 90 days.
+You could try Resolve Shortages, but it won't do 90 days.
 
 ![shortages.png](../../../../Downloads/shortages.png)
 
@@ -52,10 +52,15 @@ But with the Shortage Report by Group, you can do this. Success! That's one ques
 
 3. Which rental inventory hasn't moved in a year and should be sold?
 
+With the ROI dashboard I can see the top grossing item, but not a list of the lowest grossing.
 
+![CleanShot 2026-12-15 at 11.46.14.png](../../../../Downloads/CleanShot%202026-12-15%20at%2011.46.14.png)
 
-
+Next you could try running an Inventory Revenue Report. The Excel or CSV output is a little better and you could click PivotTable, but zero quantity items don't show up because the report runs against a quote or other financial document. You might be able to get the answer by cross referencing this report with a full inventory export, though.
 
 4. Which clients quoted more than $50k last year and stopped booking with us in the last 6 months?
+
+This one you could accomplish by running a quotes summary report twice, once for 12 months and once for the last 6 months the cross-reference them to see who dropped to $0, but I'm looking for a single step that I can easily run multiple times.
+
 5. What's our actual job-level margin after subrentals, labor, and discounts on every show we ran this quarter?
 6. Which upcoming shortages in the next 90 days still don't have a Rental PO or transfer attached?

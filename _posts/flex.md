@@ -34,8 +34,28 @@ To make a plan we need a goal:
   * Does not aggregate totals across 3 years, rank a top 10, or compare cumulative subrental spend against purchase cost.
   * Flex's Inventory Utilization Dashboard only tracks equipment lists in conflict-causing statuses (like pull sheets and manifests), not Rental PO frequency.
 
+> Just download the Excel version and click PivotTable.
+
+Flex's Excel export isn't a flat data table. It's a 75-page print layout flattened into cells.  Yes, an Excel power user can brute-force a partial answer in 20–30 minutes of manual cleanup, once. The second you want to combine it with replacement costs or ask a follow-up question, you're back at square one.
+
+![img.png](img.png)
+
 2. Are we oversold on anything in the next 90 days?
+
+You could try Main Menu > Inventory > Resolve Shortages, but it won't do 90 days.
+
+![shortages.png](../../../../Downloads/shortages.png)
+
+But with the Shortage Report by Group, you can do this. Success! That's one question down and one less question we need to worry about building an MCP server to resolve.
+
+![short.png](../../../../Downloads/short.png)
+
 3. Which rental inventory hasn't moved in a year and should be sold?
+
+
+
+
+
 4. Which clients quoted more than $50k last year and stopped booking with us in the last 6 months?
 5. What's our actual job-level margin after subrentals, labor, and discounts on every show we ran this quarter?
 6. Which upcoming shortages in the next 90 days still don't have a Rental PO or transfer attached?

@@ -1,4 +1,4 @@
-# How to Get Answers to Your Business Questions From Flex (Without Building an MCP Server)
+# Flex Blog Post Outline (draft v1, Dec 14, 2026)
 
 Working doc. Keyword Compass run settled Dec 14, 2026; SEO notes below are final.
 

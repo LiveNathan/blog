@@ -1,0 +1,41 @@
+# How to Get Answers to Your Business Questions From Flex Rental Solutions (Without Building an MCP Server)
+
+Lots of Flex users are thinking to themselves, "I should use AI to build an MCP server,"" but is it really worth your time? Is there a faster more direct route?
+
+Many people are using LLM chatbots to help with their work. The primary way that a chatbot can interface with your business apps is through a protocol called MCP (model context protocal). You make a few click and now ChatGPT can help you edit your Google Sheets and Claude can order you a pizza.
+
+But is an MCP something that anyone could build in a single chat session and is it event the right tool for the job? To build a mcp server you'll need to consider security, which of the hundreds of Flex public and private API endpoints to call, and where to host it so that other people in your team can use it.
+
+But the question I'm really interested in is the second one: Is this the best tool for the job? Will it get me high quality answers to my business questions?
+
+Maybe we should:
+1. first check to see if we can answer any of these questions in Flex first, 
+2. then consider a custom report
+3. then query the database directly
+
+## Business Questions
+
+To make a plan we need a goal:
+
+1. What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?
+2. Are we oversold on anything in the next 90 days?
+3. Which rental inventory hasn't moved in a year and should be sold?
+4. Which clients quoted more than $50k last year and stopped booking with us in the last 6 months?
+5. What's our actual job-level margin after subrentals, labor, and discounts on every show we ran this quarter?
+6. Which upcoming shortages in the next 90 days still don't have a Rental PO or transfer attached?
+
+### Check whether Flex already answers it
+
+1. What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?
+
+* Closest built-in option: Purchased Report
+* Why it falls short:
+  * Excludes anything not sub-rented via a PO.
+  * Does not aggregate totals across 3 years, rank a top 10, or compare cumulative subrental spend against purchase cost.
+  * Flex's Inventory Utilization Dashboard only tracks equipment lists in conflict-causing statuses (like pull sheets and manifests), not Rental PO frequency.
+
+2. Are we oversold on anything in the next 90 days?
+3. Which rental inventory hasn't moved in a year and should be sold?
+4. Which clients quoted more than $50k last year and stopped booking with us in the last 6 months?
+5. What's our actual job-level margin after subrentals, labor, and discounts on every show we ran this quarter?
+6. Which upcoming shortages in the next 90 days still don't have a Rental PO or transfer attached?

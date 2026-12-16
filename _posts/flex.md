@@ -112,8 +112,19 @@ For a recurring monthly report, spending 90 minutes iterating with an LLM is a m
 
 ![buy.png](../../../../Downloads/buy.png)
 
+My initial plan was to go through the same process for every question on our list, but this post is getting long and my day is getting short. Just let me know if you'd like me to write another post on these questions.
 
+### 2. Skip the API entirely: point an LLM at the database
 
-3. Which rental inventory hasn't moved in a year and should be sold?
-4. Which clients quoted more than $50k last year and stopped booking with us in the last 6 months?
-5. What's our actual job-level margin after subrentals, labor, and discounts on every show we ran this quarter?
+1. What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?
+
+It will be difficult to do an entirely realistic test here because I have development environment set up to do this exact kind of work, so at minimum you would need to download mysql. Then head over to Backup History in Flex and download yesterday's backup. This will download a tarball which will unzip into a mysql file, which you could immediatelly load into a SQL explorer. 
+
+For this you'll need something Claude Code, OpenAi Codex, DeepSeek Harness, Google Antigravity or similar.
+
+> Help me answer this business question from my data in Flex Rental Solutions: "What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?". I downloaded a backup of my Flex database at /Users/nathanlively/Downloads/esb/backup-work/swdev/swdev.mysql. mysql is installed. Explore it and see if you can discover the answer to my question. Interview me about anything that is unclear. Avoid using any other Flex reference material on my machine. I want to see if you can do this with limited resources.
+
+This will be more hands off since the LLM can now work independently towards its goal.
+
+I'm not a security expert, but I should still point out that any time you use a cloud LLM then there is a risk of your data being exposed to bad actors. The maximum security way I know of to do this is to use local LLM models on a machine disconnected from any network. Either way, be cautious with your sensitive data. 
+

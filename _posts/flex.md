@@ -38,23 +38,23 @@ To make a plan we need a goal:
 
 Flex's Excel export isn't a flat data table. It's a 75-page print layout flattened into cells.  Yes, an Excel power user can brute-force a partial answer in 20–30 minutes of manual cleanup, once. The second you want to combine it with replacement costs or ask a follow-up question, you're back at square one.
 
-![img.png](img.png)
+![Flex Excel export]({{ site.baseurl }}/assets/images/2026/flex-excel-export.png)
 
 2. Are we oversold on anything in the next 90 days?
 
 You could try Resolve Shortages, but it won't do 90 days.
 
-![shortages.png](../../../../Downloads/shortages.png)
+![Flex Resolve Shortages]({{ site.baseurl }}/assets/images/2026/flex-resolve-shortages.png)
 
 But with the Shortage Report by Group, you can do this. Success! That's one question down and one less question we need to worry about building an MCP server to resolve.
 
-![short.png](../../../../Downloads/short.png)
+![Flex Shortage Report by Group]({{ site.baseurl }}/assets/images/2026/flex-shortage-report-by-group.png)
 
 3. Which rental inventory hasn't moved in a year and should be sold?
 
 With the ROI dashboard I can see the top grossing item, but not a list of the lowest grossing.
 
-![CleanShot 2026-12-15 at 11.46.14.png](../../../../Downloads/CleanShot%202026-12-15%20at%2011.46.14.png)
+![Flex ROI dashboard]({{ site.baseurl }}/assets/images/2026/flex-roi-dashboard.png)
 
 Next you could try running an Inventory Revenue Report. The Excel or CSV output is a little better and you could click PivotTable, but zero quantity items don't show up because the report runs against a quote or other financial document. You might be able to get the answer by cross referencing this report with a full inventory export, though.
 
@@ -95,7 +95,7 @@ Then I had to eat my words. Not only did the first .jrxml compile and run on the
 
 There was just one problem: when I sent the CSV output back to Gemini to verify the math, it flagged that the implied sub-rental spend per unit was impossibly low (like $2.71 per LED tile). A quick spot-check in Flex confirmed why: in this Flex instance, Rental POs are used operationally to clear shortages, and almost every Rental PO has its line-item costs left at $0.00. My v1 report wasn't ranking our true top 10 sub-rentals—it was just surfacing the handful of items that happened to have a dollar figure typed onto an old PO.
 
-![CleanShot 2026-12-16 at 09.59.18.png](../../../../Downloads/CleanShot%202026-12-16%20at%2009.59.18.png)
+![First version of the custom sub-rental report]({{ site.baseurl }}/assets/images/2026/flex-custom-report-v1.png)
 
 At that point, I wasn't sure the question could even be answered from our data, so I asked Gemini to use its best judgment on a fallback methodology. That's when it did something genuinely clever: instead of guessing table names, it generated a tiny "spike" custom report (flex_schema_peek.jrxml) that queried Flex's INFORMATION_SCHEMA and exported the relevant table and column names to a CSV. Without installing Jaspersoft Studio or spinning up a local copy of our MySQL database, it mapped out Flex's multi-currency pricing tables on its own.
 
@@ -110,7 +110,7 @@ After 4 versions (plus that schema-peek report) and about 90 minutes of back-and
 
 For a recurring monthly report, spending 90 minutes iterating with an LLM is a massive win—it makes custom .jrxml reporting accessible to normal humans without hiring a consultant or touching Jaspersoft Studio. Still, if the goal is a fast, flexible way to answer ad-hoc business questions on the fly, 90 minutes per question doesn't quite fit the bill.
 
-![buy.png](../../../../Downloads/buy.png)
+![Top 10 sub-rented equipment buy vs rent report]({{ site.baseurl }}/assets/images/2026/flex-buy-vs-rent-report.png)
 
 ### 2. Skip the API entirely: point an LLM at the database
 

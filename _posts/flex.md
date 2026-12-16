@@ -112,8 +112,6 @@ For a recurring monthly report, spending 90 minutes iterating with an LLM is a m
 
 ![buy.png](../../../../Downloads/buy.png)
 
-My initial plan was to go through the same process for every question on our list, but this post is getting long and my day is getting short. Just let me know if you'd like me to write another post on these questions.
-
 ### 2. Skip the API entirely: point an LLM at the database
 
 1. What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?
@@ -139,6 +137,21 @@ About seven minutes after I asked the question, I had a ranked top 10. Comparing
 Two fairness caveats. This agent already knows my Flex work from previous sessions, so it wasn't a perfectly blind test, even though I told it to work only from the dump. And the custom report took 90 minutes partly because it's a reusable artifact with parameters I can rerun next month; the database answer is a one-off analysis unless I save the queries.
 
 So, do you need to build an MCP server to answer business questions from Flex? Based on this test: check Flex's built-in reports first (two of my six questions were already answered), use an LLM-built custom report for questions you'll ask every month, and point an agent at a database backup for ad-hoc questions where you want it to explore, interview you, and show its assumptions. The MCP server is the last resort, not the first step.
+
+I also had the agent run the three questions that were still unanswered — inventory that hasn't moved in a year, big clients who stopped booking, and job-level margin this quarter — against the same database dump. The pattern was consistent: the queries were easy, the data underneath them was the problem. 236 of 322 equipment models "haven't moved in a year," mostly because this instance has almost no 2025 activity; the one client who quoted over $50k last year and stopped booking turns out to be demo data; and this quarter contains exactly one invoice, while in the last real quarter only 6% of rental lines had any cost recorded, so the stored margin is flattered by missing costs. An MCP server would have returned all of that through a nicer interface, with the same $0 Rental POs underneath.
+
+Here's the scorecard for all six questions:
+
+| # | Question | Route that answered it | Confidence |
+|---|---|---|---|
+| 1 | Top 10 sub-rentals, buy vs rent | Custom report (90 min, reusable) and database (~7 min, one-off); converged on items and the one BUY, diverged 3x on spend | Medium |
+| 2 | Oversold in next 90 days | Flex built-in (Shortage Report by Group) | High |
+| 3 | Inventory not moved in a year | Database list in minutes; sell decision needs context the data doesn't have | Medium-low |
+| 4 | Big clients who stopped booking | Query is trivial; this instance's data can't support the question | Low |
+| 5 | Job-level margin this quarter | Margin is stored per document; underlying costs mostly missing | Low |
+| 6 | Shortages with no PO/transfer | Flex built-in | High |
+
+The two questions Flex already answers are the two with high confidence. Everywhere else, the bottleneck was never access — API, report, or database — it was whether the data was entered in the first place.
 
 One thing I can't claim: that these answers are *correct*. I don't know this instance's data well enough to spot a wrong answer by intuition, and the two methods disagreed on total spend by almost 3x while agreeing on which items mattered. Convergence between two LLMs is reassuring, but it's not verification — they could be making the same wrong assumption. If you're going to spend real money based on an answer like this, test the method first on a question you already know the answer to, ideally one an existing report already answers, and see if the agent reproduces it without being shown it. That's the experiment I should run next, and if there's interest, I'll write it up.
 

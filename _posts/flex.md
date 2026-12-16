@@ -118,13 +118,29 @@ My initial plan was to go through the same process for every question on our lis
 
 1. What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?
 
-It will be difficult to do an entirely realistic test here because I have development environment set up to do this exact kind of work, so at minimum you would need to download mysql. Then head over to Backup History in Flex and download yesterday's backup. This will download a tarball which will unzip into a mysql file, which you could immediatelly load into a SQL explorer. 
+It will be difficult to do an entirely realistic test here because I have a development environment set up to do this exact kind of work, so at minimum you would need to download MySQL. Then head over to Backup History in Flex and download yesterday's backup. This will download a tarball which will unzip into a .mysql file, which you could immediately load into a SQL explorer.
 
-For this you'll need something Claude Code, OpenAi Codex, DeepSeek Harness, Google Antigravity or similar.
+For this you'll need something like Claude Code, Muse, Muse, DeepSeek Harness, Google Antigravity or similar — an agent that can run shell commands, not just a chatbot.
 
-> Help me answer this business question from my data in Flex Rental Solutions: "What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?". I downloaded a backup of my Flex database at /Users/nathanlively/Downloads/esb/backup-work/swdev/swdev.mysql. mysql is installed. Explore it and see if you can discover the answer to my question. Interview me about anything that is unclear. Avoid using any other Flex reference material on my machine. I want to see if you can do this with limited resources.
+> Help me answer this business question from my data in Flex Rental Solutions: "What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?". I downloaded a backup of my Flex database at /Users/nathanlively/Downloads/esb/backup-work/swdev/swdev.mysql. MySQL is installed. Explore it and see if you can discover the answer to my question. Interview me about anything that is unclear. Avoid using any other Flex reference material on my machine. I want to see if you can do this with limited resources.
 
-This will be more hands off since the LLM can now work independently towards its goal.
+This is more hands off since the LLM can now work independently towards its goal. In my test the agent installed MySQL on its own VM, I handed it the 284 MB dump through Google Drive, and it imported all 592 tables and started exploring the schema on its own. It figured out that Rental POs are the sub-rental orders, that quote line items carry qty_subrented alongside cost and price, and that inventory items carry purchase and replacement costs — nobody told it any of that.
 
-I'm not a security expert, but I should still point out that any time you use a cloud LLM then there is a risk of your data being exposed to bad actors. The maximum security way I know of to do this is to use local LLM models on a machine disconnected from any network. Either way, be cautious with your sensitive data. 
+It did interview me first: top 10 by spend or by frequency? (Spend — I want to know if we're losing money.) Then it came back with findings I didn't ask for but needed: the "last 3 years" in this instance is really one year (almost everything is in 2024, nothing in 2025), and recorded sub-rental cost is mostly missing, so any spend ranking is partly an estimate. It asked five more questions about how to annualize and estimate; I didn't answer, so it proceeded with stated defaults.
+
+About seven minutes after I asked the question, I had a ranked top 10. Comparing it with the custom report from the previous section is the interesting part:
+
+* 7 of the top 10 items matched, including #1 (UPADIII2.6 LED panels, peak quantity 212 in both).
+* Both approaches independently discovered that Rental PO costs are almost all $0.00, and both had to estimate spend instead of reading it.
+* Both landed on exactly one clear BUY — FOH Looms, a $695 item we keep sub-renting — and RENT on everything expensive.
+* The dollar totals disagreed by almost 3x ($348k estimated in the report vs ~$121k for the same top 10 from the database), because the report counts Rental PO quantities times a daily rate times billable days, while the database analysis counted sub-rented quantities on realized quotes at the quoted price. The handful of vendor costs actually recorded in the data look more like the flatter database number, but neither is provably "true spend."
+* The database route surfaced things a fixed report can't: two items sub-rented at a loss, spend split across our AU/TX/CA branches, and cheap accessories (snap pins, clamps, cables) that we sub-rent by the hundreds despite owning thousands — probably a location problem, not a fleet problem.
+
+Two fairness caveats. This agent already knows my Flex work from previous sessions, so it wasn't a perfectly blind test, even though I told it to work only from the dump. And the custom report took 90 minutes partly because it's a reusable artifact with parameters I can rerun next month; the database answer is a one-off analysis unless I save the queries.
+
+So, do you need to build an MCP server to answer business questions from Flex? Based on this test: check Flex's built-in reports first (two of my six questions were already answered), use an LLM-built custom report for questions you'll ask every month, and point an agent at a database backup for ad-hoc questions where you want it to explore, interview you, and show its assumptions. The MCP server is the last resort, not the first step.
+
+One thing I can't claim: that these answers are *correct*. I don't know this instance's data well enough to spot a wrong answer by intuition, and the two methods disagreed on total spend by almost 3x while agreeing on which items mattered. Convergence between two LLMs is reassuring, but it's not verification — they could be making the same wrong assumption. If you're going to spend real money based on an answer like this, test the method first on a question you already know the answer to, ideally one an existing report already answers, and see if the agent reproduces it without being shown it. That's the experiment I should run next, and if there's interest, I'll write it up.
+
+I'm not a security expert, but I should still point out that any time you use a cloud LLM then there is a risk of your data being exposed to bad actors. The maximum security way I know of to do this is to use local LLM models on a machine disconnected from any network. Either way, be cautious with your sensitive data.
 

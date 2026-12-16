@@ -89,19 +89,26 @@ Here's the prompt I tried:
 
 > Help me answer this business question from my data in Flex Rental Solutions: "What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?". I have downloaded a similar report (purchased-report.jrxml and ReplacementCost.jrxml attached) to you give you a starting point. Generate the new jrxml report for me and I'll upload it and test it in my Flex instance. Interview me about anything that is unclear.
 
-I used Google Gemini Carbon at medium to give it a good chance of success in a single shot scenario. My guess is that it will fail because there are hundreds of tables and thousands of column relationships in Flex, but maybe the two examples I gave it will be enough for it to figure something out.
+I used Google Gemini Carbon at medium thinking to give it a fair shot at a single-prompt solution. Going in, I fully expected it to fail. Flex has hundreds of database tables and thousands of foreign-key relationships, so I assumed two stock .jrxml files wouldn't be nearly enough context for an LLM to write valid SQL that actually compiled.
 
-And now I have to eat my words. Not only did it compile and run without issue, but result looks pretty good. Unfortunately the report is misleading only because in this Flex instance all of the rental POs have a line item cost of $0.
+Then I had to eat my words. Not only did the first .jrxml compile and run on the very first upload with zero parameter setup because Gemini baked a rolling 3-year default date window straight into the XML—the output actually looked plausible at first glance.
+
+There was just one problem: when I sent the CSV output back to Gemini to verify the math, it flagged that the implied sub-rental spend per unit was impossibly low (like $2.71 per LED tile). A quick spot-check in Flex confirmed why: in this Flex instance, Rental POs are used operationally to clear shortages, and almost every Rental PO has its line-item costs left at $0.00. My v1 report wasn't ranking our true top 10 sub-rentals—it was just surfacing the handful of items that happened to have a dollar figure typed onto an old PO.
 
 ![CleanShot 2026-12-16 at 09.59.18.png](../../../../Downloads/CleanShot%202026-12-16%20at%2009.59.18.png)
 
-So I had a few more back and forth turns with the LLM and I asked it to just use its best judgement to come up with a fallback analysis for my special case. Then Gemini did something pretty clever. It created an spike custum report as a bridge to document the Flex database schema exported to CSV so that it could better understand my Flex data and decide what to do next. So it looks like I was initially correct. As a single shot solution, no, i likely won't work, but if you give it a few attempts, it might work. And of course if you gave it browser control it could just keep grinding until it figured it out, but I doubt and Flex users out there are confident enough in their LLM to let that happen.
+At that point, I wasn't sure the question could even be answered from our data, so I asked Gemini to use its best judgment on a fallback methodology. That's when it did something genuinely clever: instead of guessing table names, it generated a tiny "spike" custom report (flex_schema_peek.jrxml) that queried Flex's INFORMATION_SCHEMA and exported the relevant table and column names to a CSV. Without installing Jaspersoft Studio or spinning up a local copy of our MySQL database, it mapped out Flex's multi-currency pricing tables on its own.
 
-Ultimately I might not be able to answer this specific business question just because  my rental POs are not set up to facilitate it.
+From there, we iterated through a fallback model that used actual PO cost when available and otherwise estimated wholesale sub-rental spend at 50% of each item's USD Daily Base rental rate (while stripping out Australian Dollar rates, road cases, and free accessories like safety cables and C-clamps).
 
-After about 4 attempts and 90 minutes of work we finally got to a useful report. So it did answer my question and this feels like an accessible way that anyone could use to kind of brute force their own answers with custom reports, and if I needed to answer this question regularly like once a month the a custome report would be a good solution, but for the goal of having a flexible way to answer questions quickly, I'm going to say it doesn't quite fit the bill. 
+So my initial instinct was half-right:
 
-I had it stop after 4 attempts, but I worked on it all day, it might have improved. 
+⚬ As a single-shot solution? No—real-world data quirks (like $0 Rental POs, muted package components, and multi-currency pricing tiers) will trip up a one-shot report almost every time.
+⚬ With a few rounds of iteration? Yes, it actually works. You could theoretically hand an AI agent browser control and let it grind through the upload-export-debug loop autonomously, though I doubt many Flex users are brave enough to turn an LLM loose inside their live production instance.
+
+After 4 versions (plus that schema-peek report) and about 90 minutes of back-and-forth, we landed on a clean, flat CSV report that genuinely answered the question—turning $4,105 of recorded PO costs into roughly $348k of estimated 3-year sub-rental demand. Had I kept tweaking it all afternoon, we probably could have dialed it in even further.
+
+For a recurring monthly report, spending 90 minutes iterating with an LLM is a massive win—it makes custom .jrxml reporting accessible to normal humans without hiring a consultant or touching Jaspersoft Studio. Still, if the goal is a fast, flexible way to answer ad-hoc business questions on the fly, 90 minutes per question doesn't quite fit the bill.
 
 ![buy.png](../../../../Downloads/buy.png)
 

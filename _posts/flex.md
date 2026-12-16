@@ -87,7 +87,24 @@ So if we don't hire Square Wave to build a custom report then there's a chance t
 
 Here's the prompt I tried:
 
-> Help me answer this business question from data in Flex Rental Solution: "What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?". I have downloaded a similar report (attached) to you give you a starting point. Generate the new jrxml report for me and I'll upload it and test it in my Flex instance.
+> Help me answer this business question from my data in Flex Rental Solutions: "What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?". I have downloaded a similar report (purchased-report.jrxml and ReplacementCost.jrxml attached) to you give you a starting point. Generate the new jrxml report for me and I'll upload it and test it in my Flex instance. Interview me about anything that is unclear.
+
+I used Google Gemini Carbon at medium to give it a good chance of success in a single shot scenario. My guess is that it will fail because there are hundreds of tables and thousands of column relationships in Flex, but maybe the two examples I gave it will be enough for it to figure something out.
+
+And now I have to eat my words. Not only did it compile and run without issue, but result looks pretty good. Unfortunately the report is misleading only because in this Flex instance all of the rental POs have a line item cost of $0.
+
+![CleanShot 2026-12-16 at 09.59.18.png](../../../../Downloads/CleanShot%202026-12-16%20at%2009.59.18.png)
+
+So I had a few more back and forth turns with the LLM and I asked it to just use its best judgement to come up with a fallback analysis for my special case. Then Gemini did something pretty clever. It created an spike custum report as a bridge to document the Flex database schema exported to CSV so that it could better understand my Flex data and decide what to do next. So it looks like I was initially correct. As a single shot solution, no, i likely won't work, but if you give it a few attempts, it might work. And of course if you gave it browser control it could just keep grinding until it figured it out, but I doubt and Flex users out there are confident enough in their LLM to let that happen.
+
+Ultimately I might not be able to answer this specific business question just because  my rental POs are not set up to facilitate it.
+
+After about 4 attempts and 90 minutes of work we finally got to a useful report. So it did answer my question and this feels like an accessible way that anyone could use to kind of brute force their own answers with custom reports, and if I needed to answer this question regularly like once a month the a custome report would be a good solution, but for the goal of having a flexible way to answer questions quickly, I'm going to say it doesn't quite fit the bill. 
+
+I had it stop after 4 attempts, but I worked on it all day, it might have improved. 
+
+![buy.png](../../../../Downloads/buy.png)
+
 
 
 3. Which rental inventory hasn't moved in a year and should be sold?

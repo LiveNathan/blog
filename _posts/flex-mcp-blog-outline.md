@@ -87,7 +87,76 @@ If you swap #2 out of the hook (or move it into Step 0 as the "yes, Flex actuall
 - The real limitation is access: someone has to *build* it. That's the ~$5k custom-report route (link SquareWave's global reports page as the "buy this" option).
 - And it answers *one* question. When the next question comes, you're back in the queue. No instant satisfaction.
 
+Before diving into the four questions, there is one architectural catch in Flex Rental Solutions that makes or breaks this experiment: Flex's stock reports use two completely different data engines.
 
+⚬ SQL-backed reports (mostly Global / Inventory Utility Reports) have a standard MySQL <queryString> embedded directly in the .jrxml. An LLM can read, modify, and add joins to these queries easily.
+⚬ XML Data Producer reports (virtually all Definition-Level and Instance-Level financial reports) contain no SQL. Instead, they pass a Java bean parameter (XML_PRODUCER_BEAN_ID) to Flex's backend and query a pre-baked XML payload using XPath. An LLM cannot join new tables or pull missing database fields into an XML Data Producer .jrxml—to answer those questions, it has to strip out the XML producer and rewrite the report as a SQL-backed Global Report.
+
+How to Download & Re-Upload .jrxml Files in Flex5
+
+1. Download: Go to Main Menu > Reports, set the Show Only footer filter to Embedded Reports, click the Options Menu (three dots) on the target report, and select Download Source Code. (Requires the Download Source Code permission; Flex5 v1.1.0+ supports downloading definition-level embedded reports here as well.)
+2. Re-upload & wire parameters: Go to Main Menu > Reports > Add New Custom Report, upload your edited .jrxml, and then click Options Menu > Configure Parameters—Flex does not auto-detect <parameter> tags from the XML, so date pickers and dropdowns must be bound manually. Ensure the file targets JasperReports 6.21.2 for Flex5's current report engine.
+
+Question	Best Starting .jrxml	Report Scope & Engine	LLM Difficulty	Verdict
+1. Top 10 Subrentals & Buy-vs-Rent	Purchased Report	Global / SQL	Medium	Helpful head start (SQL query is already right there)
+2. Stale Inventory (0 Movement in 1 Yr)	Replacement Cost Report	Global / SQL	Medium–High	Helpful head start (do not use Inventory Revenue Report)
+3. Lapsed >$50k Clients	Quotes Summary (or SQL rewrite)	Definition / XML Producer	High	Trap (XML producer can't run two date windows)
+4. Multi-Show Actual Job Margin	Inventory Revenue Report (or Budget Summary)	Definition / XML Producer	High	Trap (lacks labor/subrental costs and multi-job rollup)
+
+Question 1: Top 10 Subrentals Over 3 Years & Buy-vs-Rent Math
+
+⚬ Best Stock Report Starting Point: Purchased Report (Global / Inventory Utility Report).
+  ⚬ Runner-up: Replacement Cost Report (Global / Inventory Utility Report), which already pulls inventory models alongside Purchase Cost / Replacement Cost.
+⚬ Where to Find & Download in Flex5: Main Menu > Reports → filter Show Only: Embedded Reports → locate Purchased Report → Options Menu > Download Source Code.
+  ⚬ Datasource & subreport flags: Uses a direct MySQL query with no complex subreports—safe for an LLM to edit.
+⚬ What the LLM Will Have to Change (Helpful Head Start):
+  ⚬ What's already there: Date range parameters (Start Date, End Date), Resource Type filtering, and joins from Purchase Order line items to inventory models, vendors, quantities, and unit costs.
+  ⚬ What the LLM must rewrite:
+    1. Change the query from a flat transaction list into an aggregated GROUP BY on the inventory model with SUM(quantity) and SUM(extended_cost), ordered descending with LIMIT 10.
+    2. Expand the WHERE clause beyond received POs (PO - Received) to also capture subrental-flagged line items on Quotes/Pull Sheets (for shows where ops added a subrental resource type without cutting a formal PO).
+    3. Join the inventory model's purchase_cost / replacement_cost column and add a calculated field for Payback Ratio (Total 3-Yr Subrental Spend / Replacement Cost) to flag items where subrental spend exceeds purchase price.
+
+Question 2: Rental Inventory With Zero Movement in 12 Months
+
+⚬ Best Stock Report Starting Point: Replacement Cost Report (Global / Inventory Utility Report).
+  ⚬ Runner-up: Threshold Qty Report - Greater Than (Global / Inventory Utility Report), which already queries active inventory models, on-hand counts, inventory groups, and purchase costs.
+⚬ Where to Find & Download in Flex5: Main Menu > Reports → filter Show Only: Embedded Reports → locate Replacement Cost Report → Options Menu > Download Source Code.
+  ⚬ Datasource & subreport flags: Uses a direct MySQL query. Do not download Inventory Revenue Report as your starting file—it runs on an XML Data Producer and structurally excludes items with zero quote/invoice activity.
+⚬ What the LLM Will Have to Change (Helpful Head Start):
+  ⚬ What's already there: The base query enumerating active rental inventory models, Inventory Group, Total Count (on-hand/allocated quantity), and Purchase Cost / Replacement Cost.
+  ⚬ What the LLM must rewrite:
+    1. Add a LEFT JOIN from the inventory model table to financial document line items (Quotes/Invoices) and/or warehouse scan logs filtered to the last 365 days (excluding canceled/archived statuses and non-revenue internal transfers).
+    2. Filter with WHERE line_item.id IS NULL (or MAX(element.start_date) < DATE_SUB(CURDATE(), INTERVAL 1 YEAR)) so only dormant gear survives.
+    3. Add a MAX(element.start_date) subquery for "Last Used Date" so ops can distinguish gear that sat idle for 13 months from gear untouched for 4 years.
+
+Question 3: Clients Who Quoted >$50k Last Year and Stopped Booking in the Last 6 Months
+
+⚬ Best Stock Report Starting Point: Quotes Summary (Definition-Level Report, typically enabled on Quotes).
+  ⚬ Runner-up: Quotes Commission Report (Definition-Level Report), which already groups financial documents by Client and Account Manager/Sales Rep.
+⚬ Where to Find & Download in Flex5: Main Menu > Reports → filter Show Only: Embedded Reports → locate Quotes Summary → Options Menu > Download Source Code.
+  ⚬ Datasource & subreport flags: Major trap. Quotes Summary is a Definition-Level report backed by Flex's Financial Elements XML Data Producer, not SQL. Its parameters are bound to a single element definition (e.g., Quotes or Invoices) and a single date window at runtime.
+⚬ What the LLM Will Have to Change (Trap — Requires Full SQL Rewrite):
+  ⚬ Why starting from this .jrxml backfires: Because the stock .jrxml uses XPath against an XML stream filtered by Flex before the report renders, an LLM cannot compare "Last Year's Quotes" against "Last 6 Months' Confirmed Jobs/Invoices" inside that data source. It can only keep the .jrxml page header/styling, delete XML_PRODUCER_BEAN_ID, and write a brand-new SQL query from scratch.
+  ⚬ What the new SQL must do: Query the element / financial document headers grouped by client_id using two conditional aggregations (CASE WHEN):
+    1. SUM(CASE WHEN definition = 'Quote' AND YEAR(start_date) = YEAR(CURDATE()) - 1 THEN total_price ELSE 0 END) > 50000
+    2. SUM(CASE WHEN status IN ('Confirmed', 'Invoiced', 'Closed') AND start_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) THEN 1 ELSE 0 END) = 0
+
+Question 4: Actual Job-Level Margin (After Subrentals, Labor & Discounts) Across Every Show This Quarter
+
+⚬ Best Stock Report Starting Point: Inventory Revenue Report (Definition-Level Report) or Budget Summary / Agreement Look A (Instance-Level Report).
+  ⚬ Runner-up: Invoice List (Definition-Level Report), which summarizes top-level invoice totals across a date range.
+⚬ Where to Find & Download in Flex5: Main Menu > Reports → filter Show Only: Embedded Reports → locate Inventory Revenue Report → Options Menu > Download Source Code.
+  ⚬ Datasource & subreport flags: Trap. Both Inventory Revenue Report and Budget Summary / Agreement rely on Flex's Java XML Data Producers (financials budget summary / Financial Elements Data Producer). Furthermore, Inventory Revenue Report is built around inventory model purchase cost (ROI on owned gear), while Budget Summary is an Instance-Level report designed to run on one job at a time.
+⚬ What the LLM Will Have to Change (Trap — Requires Full SQL Rewrite):
+  ⚬ Why starting from this .jrxml backfires: Neither stock report joins a show's client Invoice to its child Rental POs (actual subrental vendor costs) or Crew/Timecard actuals (actual labor costs) across multiple projects in a single run. Also, Flex's built-in Profit/Margin view relies on default Cost fields populated on inventory/service models, which often differ from actual PO and payroll spend.
+  ⚬ What the LLM must build instead: Discard the XML Data Producer and write a SQL-backed Global Report joining:
+    1. Top-level Invoices (or confirmed Quotes) for the quarter to get Net Client Revenue (after line-item and block discounts).
+    2. Child Purchase Orders (parent_element_id / project tree links) to sum actual Subrental & Buyout Costs.
+    3. Child Labor / Crew Call / Timecard elements to sum actual Labor Costs, calculating (Net Revenue - Subrental Cost - Labor Cost) / Net Revenue per show.
+
+Key Takeaway for Your Blog Post's Narrative Arc
+
+Questions 1 and 2 prove that downloading a stock .jrxml and letting an LLM edit it works well when the stock report is a SQL-backed Global Report (Purchased Report, Replacement Cost Report). Questions 3 and 4 expose the hidden wall every Flex power user hits: as soon as a question spans multiple date windows, multiple document types (Quotes + Invoices + POs + Labor), or XML Data Producer reports, editing a stock .jrxml is just a disguised way of writing raw MySQL from scratch—which sets up Step 2 (pointing an LLM directly at your Flex MySQL backup) as the natural next step.
 
 
 

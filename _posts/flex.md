@@ -4,7 +4,7 @@ Lots of Flex users are thinking to themselves, "I should use AI to build an MCP 
 
 Many people are using LLM chatbots to help with their work. The primary way that a chatbot can interface with your business apps is through a protocol called MCP (model context protocal). You make a few click and now ChatGPT can help you edit your Google Sheets and Claude can order you a pizza.
 
-But is an MCP something that anyone could build in a single chat session and is it event the right tool for the job? To build a mcp server you'll need to consider security, which of the hundreds of Flex public and private API endpoints to call, and where to host it so that other people in your team can use it.
+But is an MCP something that anyone could build in a single chat session and is it event the right tool for the job? To build a mcp server you'll need to consider security, which of the hundreds of Flex public and private API endpoints to call, how will you manage Flex's API rate limit, and where to host it so that other people in your team can use it.
 
 But the question I'm really interested in is the second one: Is this the best tool for the job? Will it get me high quality answers to my business questions?
 

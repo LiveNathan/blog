@@ -87,6 +87,18 @@ If you swap #2 out of the hook (or move it into Step 0 as the "yes, Flex actuall
 - The real limitation is access: someone has to *build* it. That's the ~$5k custom-report route (link SquareWave's global reports page as the "buy this" option).
 - And it answers *one* question. When the next question comes, you're back in the queue. No instant satisfaction.
 
+
+
+
+
+
+
+
+
+
+
+
+
 ### 2. Skip the API entirely: point an LLM at the database
 - The underrated direct route: dump or connect the MySQL database and let an LLM write the SQL. An agent that can *run* queries directly can even generate the report for you.
 - Reality check: Flex's schema is messy and complex - 592 tables in the dev instance. The first thing the LLM does is a pile of exploratory queries just to find the data. That's real token cost, but it's still the fastest path from question to answer with zero software development.

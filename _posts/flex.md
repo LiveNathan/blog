@@ -63,4 +63,33 @@ Next you could try running an Inventory Revenue Report. The Excel or CSV output 
 This one you could accomplish by running a quotes summary report twice, once for 12 months and once for the last 6 months the cross-reference them to see who dropped to $0, but I'm looking for a single step that I can easily run multiple times.
 
 5. What's our actual job-level margin after subrentals, labor, and discounts on every show we ran this quarter?
+
+The only way I can think to do this in Flex would be the look at the profit/margin on each individual quote or invoice.
+
 6. Which upcoming shortages in the next 90 days still don't have a Rental PO or transfer attached?
+
+Turns out this is another win for Shortage Report (By Group). I assumed I'd need a custom report for this one, so I tested it: as soon as you attach a Rental PO covering the shortage (even in Tentative status, as long as the PO dates cover the quote dates), Flex clears the conflict and drops the item off the report. That means anything still showing up on the report is an unresolved shortage with no covering PO or transfer yet.
+
+2 down. 4 to go.
+
+### Custom Report
+
+My guess is that most people are not willing to write jrxml or download Jaspersoft Studio, so there are a couple of ways I can see you going this:
+
+1. Buy one from Square Wave
+2. Modify one of the Flex stock reports
+
+Square Wave has a menu of reports you can choose from and if none of those fit then you can request a custom one. The closest one I could find is the Global P&L report for our "What's our actual job-level margin" question, but it's not a perfect fit.
+
+So if we don't hire Square Wave to build a custom report then there's a chance that we can do it with a sturdy LLM and a copy of our database. 
+
+1. What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?
+
+Here's the prompt I tried:
+
+> Help me answer this business question from data in Flex Rental Solution: "What are the top 10 pieces of equipment we've sub-rented over the last 3 years - and does it make sense to buy instead?". I have downloaded a similar report (attached) to you give you a starting point. Generate the new jrxml report for me and I'll upload it and test it in my Flex instance.
+
+
+3. Which rental inventory hasn't moved in a year and should be sold?
+4. Which clients quoted more than $50k last year and stopped booking with us in the last 6 months?
+5. What's our actual job-level margin after subrentals, labor, and discounts on every show we ran this quarter?

@@ -21,7 +21,7 @@ MCP is short for Model Context Protocol. It is the protocol that lets a chatbot 
 
 Building the Flex version yourself is a different story. You would need to decide which of the hundreds of Flex public and private API endpoints to expose, handle Flex's API rate limit, sort out security for something that can read your whole rental business, and host it somewhere your team can reach. None of that is a single chat session, and none of it guarantees a good answer at the end.
 
-After I drafted this post, my colleague Zellers at Square Wave added two things I had missed. First, Flex itself demoed an engineering preview of an MCP server at LDI last week, so the vendor version may arrive before your weekend project does. Second, the Flex API was built for Flex's own screens, not for answering questions. There is no single call that lists everything you own, no semantic search that knows speakers might be filed as line arrays or boxes, and no global list of scan records. An MCP server built on that API inherits all of it. Zellers built a flat MCP-to-REST translator himself and got it to build a breakout-room quote, which is genuinely impressive. But a narrow tool for one job is a different thing from a universal answer machine.
+Zellers added two things I had missed. First, Flex itself demoed an engineering preview of an MCP server at LDI last week, so the vendor version may arrive before your weekend project does. Second, the Flex API was built for Flex's own screens, not for answering questions. There is no single call that lists everything you own, no semantic search that knows speakers might be filed as line arrays or boxes, and no global list of scan records. An MCP server built on that API inherits all of it. Zellers built a flat MCP-to-REST translator himself and got it to build a breakout-room quote, which is genuinely impressive. But a narrow tool for one job is a different thing from a universal answer machine.
 
 So I worked through the options in the order I would actually try them:
 
@@ -30,6 +30,8 @@ So I worked through the options in the order I would actually try them:
 3. Point an LLM at an export or the database directly.
 
 Everything below ran against the development instance of Flex that we use at Square Wave. The data in the screenshots is fake demo data, which matters later, because some of it is weird in ways real data would also be weird.
+
+Full disclosure: I have spent the last year doing custom report and development work for Square Wave, so I also wanted to see which of their reports might get the job done, and I am not a neutral party when I recommend them. After drafting this post, I asked for a second opinion from Zellers, who has spent over ten years building custom reports against Flex at Square Wave. His corrections are woven in below, and they made the post better and less tidy.
 
 ## Six questions worth answering
 
@@ -100,7 +102,7 @@ Two questions answered by Flex itself. Four to go.
 
 Most people are not going to write jrxml by hand or download Jaspersoft Studio. That leaves two realistic options: buy a report from someone who already built it, or modify one of the Flex stock reports with an LLM's help.
 
-Square Wave sells [custom reports for Flex](https://squarewave.com.au/custom-reports), including a menu of ready-made ones, and they will build a custom one if nothing fits. Full disclosure, I still do contract work for Square Wave and I like promoting them. The closest match I found for question 5 was their [Global P&L report](https://squarewave.com.au/profit-loss-bundle), and even that was not a perfect fit for job-level margin across a quarter.
+Square Wave sells [custom reports for Flex](https://squarewave.com.au/custom-reports), including a menu of ready-made ones, and they will build a custom one if nothing fits. The closest match I found for question 5 was their [Global P&L report](https://squarewave.com.au/profit-loss-bundle), and even that was not a perfect fit for job-level margin across a quarter.
 
 For questions 1 and 3, Zellers pointed me at Square Wave's [Inventory Insights](https://squarewave.com.au/inventory-insights), which I had not found. It works in unit-days (one unit for one day, so 10 units for a week is 70 unit-days) and shows owned, sub-rented, scanned-out, and billed unit-days alongside PO expense, estimated sub-rental revenue, and average purchase cost. Estimated, because an invoice does not say which of the 12 speakers on it were the sub-rented ones. That is much closer to a buy-versus-rent answer than anything I tried. It is not push-button: on large instances it can struggle to run unless you limit it to one inventory folder or a shorter period. And even with perfect numbers, buy versus rent needs things Flex does not know: warehouse space, insurance, maintenance, expected life, today's purchase price rather than the price from five years ago, and how much you value switching when the next model comes out. Some companies own almost nothing on purpose.
 

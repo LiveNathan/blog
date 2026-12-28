@@ -9,6 +9,8 @@ A show lands in a city where you do not keep crew. You need to know who you alre
 
 Flex Rental Solutions can filter staff by city and state in [Staff Availability Search](https://helpcenter.flexrentalsolutions.com/hc/en-us/articles/9484240936343-Staff-Availability-Search). I could not find a radius or ZIP distance search in Flex's help articles. A city search also has an obvious hole in it. Search Minneapolis and you get Minneapolis. Partial text works, so "Minneap" finds it too. A typo does not: "Minnneap" returns nothing, and neither does a contact whose city was typed as "Minneapollis" when you search the correct spelling. The audio tech in St. Louis Park and the rigger in Bloomington are somewhere else in the results, or nowhere.
 
+A few more quirks from poking at contact search. Add a stray space, " Minneap" or "Minneap ", and the same search returns zero results. Search the address for a ZIP code, "55407", and you also get zero, even when a contact has that ZIP. As far as I can tell, address search does not look at the ZIP at all. There is also no way to search contacts by email address. It is wild.
+
 Here is a way to answer "who do we have within 60 miles of this ZIP code" with a Flex contact export and Google Sheets. It takes about 15 minutes the first time. Your contact list stays in your own sheet. The only thing you give a website is the venue ZIP code.
 
 ## What you need

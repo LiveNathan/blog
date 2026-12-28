@@ -7,7 +7,7 @@ categories: [production-av, flex-rental-solutions]
 
 A show lands in a city where you do not keep crew. You need to know who you already have near the venue before you start booking flights and hotel rooms.
 
-Flex Rental Solutions can filter staff by city and state in [Staff Availability Search](https://helpcenter.flexrentalsolutions.com/hc/en-us/articles/9484240936343-Staff-Availability-Search). I could not find a radius or ZIP distance search in Flex's help articles. A city search also has an obvious hole in it. Search Minneapolis and you get Minneapolis. The audio tech in St. Louis Park, the rigger in Bloomington, and the labor provider whose city got typed as "Minneapollis" are all somewhere else in the results, or nowhere.
+Flex Rental Solutions can filter staff by city and state in [Staff Availability Search](https://helpcenter.flexrentalsolutions.com/hc/en-us/articles/9484240936343-Staff-Availability-Search). I could not find a radius or ZIP distance search in Flex's help articles. A city search also has an obvious hole in it. Search Minneapolis and you get Minneapolis. Partial text works, so "Minneap" finds it too. A typo does not: "Minnneap" returns nothing, and neither does a contact whose city was typed as "Minneapollis" when you search the correct spelling. The audio tech in St. Louis Park and the rigger in Bloomington are somewhere else in the results, or nowhere.
 
 Here is a way to answer "who do we have within 60 miles of this ZIP code" with a Flex contact export and Google Sheets. It takes about 15 minutes the first time. Your contact list stays in your own sheet. The only thing you give a website is the venue ZIP code.
 
@@ -21,7 +21,7 @@ The template does the matching. A contact counts if their ZIP code is inside the
 
 ## Step 1: export your contacts from Flex
 
-Go to Contacts, then Contact Manager. Clear any filters, then click Export. Check the row count in the file against your total contact count. The Contact Manager shows 50 contacts per page, and Flex's article does not say whether Export includes every page, so this check matters.
+Go to Contacts, then Contact Manager. Clear any filters, then click Export. The Contact Manager shows 50 contacts per page, but Export includes all of them, not just the page on screen. I checked.
 
 Open the CSV and look at the Address column. In the export I worked from, there were no separate city, state, and ZIP columns. Address was one string: street, city, state, ZIP, country. About a third of the rows had no address at all. Nobody can place those contacts on a map, in Flex or in a spreadsheet. If your export looks like that, fixing the blank addresses in Flex will help you more than anything below.
 

@@ -16,7 +16,7 @@ Here is a way to answer "who do we have within 60 miles of this ZIP code" with a
 ## What you need
 
 - A CSV export of your Flex contacts
-- A copy of [this spreadsheet template](/blog/assets/files/flex-contacts-radius-search-template.xlsx)
+- A copy of [this demo spreadsheet](https://docs.google.com/spreadsheets/d/1sxTMvEpn0nNO_zVRyydyfOXWfxHN0g3-iZD0rbfdCfU/copy), loaded with fake contacts so you can see it work before you trust it with yours
 - A list of ZIP codes inside your radius, from a free radius tool
 
 The template does the matching. A contact counts if their ZIP code is inside the radius, or if their city is on a short list of spellings you accept. That second half catches people with a city and no ZIP. The first half catches suburbs and misspelled cities, as long as the ZIP is right.
@@ -29,7 +29,7 @@ Open the CSV and look at the Address column. In the export I worked from, there 
 
 ## Step 2: import the CSV into your copy of the template
 
-Download the template, upload it to your Google Drive, and open it with Google Sheets. Then make your own copy and check that sharing says Restricted, named people only. This sheet is about to hold names and home addresses.
+Open the demo link and make your own copy. Then check that sharing on your copy says Restricted, named people only. The demo is public because every contact in it is invented. Your copy will hold real people. This sheet is about to hold names and home addresses.
 
 In your copy, use File, then Import, then Upload. Choose "Insert new sheet(s)" and untick "Convert text to numbers, dates, and formulas." That checkbox is what turns a ZIP code like 07001 into 7001. Do not double-click the CSV in Drive, because that skips the import dialog.
 
